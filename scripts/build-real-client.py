@@ -498,13 +498,65 @@ using System.Threading.Tasks;""",
     ),
     (
         Path("Submodules/Gizmo.Client.UI.Services/Gizmo.Client.UI.Services/Client/DemoClient.cs"),
+        """using Gizmo.Web.Api.Models;
+
+namespace Gizmo.Client""",
+        """using Gizmo.Web.Api.Models;
+using Microsoft.AspNetCore.Components;
+
+namespace Gizmo.Client""",
+    ),
+    (
+        Path("Submodules/Gizmo.Client.UI.Services/Gizmo.Client.UI.Services/Client/DemoClient.cs"),
+        """        public DemoClient(IClientNotificationService notificationsService)
+        {
+            _notificationsService = notificationsService;""",
+        """        public DemoClient(IClientNotificationService notificationsService, NavigationManager navigationManager)
+        {
+            _notificationsService = notificationsService;""",
+    ),
+    (
+        Path("Submodules/Gizmo.Client.UI.Services/Gizmo.Client.UI.Services/Client/DemoClient.cs"),
         """            _iUserProfile = new DemoUserProfile()
             {
                 UserName = _userProfile.Username,""",
-        """            _iUserProfile = new DemoUserProfile()
+        """            var previewUserMode = GetPreviewUserMode(navigationManager.Uri);
+
+            _iUserProfile = new DemoUserProfile()
             {
                 Id = 1,
+                GroupId = previewUserMode == "verify" ? 2 : 1,
+                GroupName = previewUserMode == "verify" ? "Verify" : "Registered",
+                IsGuest = previewUserMode == "guest",
                 UserName = _userProfile.Username,""",
+    ),
+    (
+        Path("Submodules/Gizmo.Client.UI.Services/Gizmo.Client.UI.Services/Client/DemoUserProfile.cs"),
+        """        public bool IsGuest => false;""",
+        """        public bool IsGuest { get; set; }""",
+    ),
+    (
+        Path("Submodules/Gizmo.Client.UI.Services/Gizmo.Client.UI.Services/Client/DemoClient.cs"),
+        """        public async Task<LoginResult> UserLoginAsync(string loginName, string? password, CancellationToken cancellationToken)
+        {""",
+        """        private static string GetPreviewUserMode(string uri)
+        {
+            foreach (var queryPart in new Uri(uri).Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
+            {
+                var pair = queryPart.Split('=', 2);
+                if (pair.Length == 2 && string.Equals(pair[0], "profile", StringComparison.OrdinalIgnoreCase))
+                {
+                    var mode = Uri.UnescapeDataString(pair[1]).ToLowerInvariant();
+                    if (mode == "guest" || mode == "verify")
+                        return mode;
+                }
+            }
+
+            return "registered";
+        }
+
+        public async Task<LoginResult> UserLoginAsync(string loginName, string? password, CancellationToken cancellationToken)
+        {""",
     ),
     (
         Path("Submodules/Gizmo.Client.UI.Services/Gizmo.Client.UI.Services/Client/DemoClient.cs"),

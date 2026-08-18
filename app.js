@@ -807,6 +807,9 @@ const REAL_PREVIEW_VIEWPORTS = Object.freeze({
 });
 const DEFAULT_REAL_PREVIEW_VIEWPORT = '1280x760';
 let realPreviewViewportKey = DEFAULT_REAL_PREVIEW_VIEWPORT;
+const REAL_PREVIEW_PROFILES = new Set(['guest', 'registered', 'verify']);
+const DEFAULT_REAL_PREVIEW_PROFILE = 'registered';
+let realPreviewProfile = DEFAULT_REAL_PREVIEW_PROFILE;
 const THEME_KEYS = Object.keys(DEFAULT_THEME);
 const PRESET_THEME_KEYS = THEME_KEYS.filter((key) => key !== 'wallpaperImage' && key !== 'wallpaperName');
 const MAX_WALLPAPER_SIZE_BYTES = 8388608;
@@ -818,6 +821,7 @@ const cssOutput = document.getElementById('cssOutput');
 const cssOutputContainer = document.getElementById('cssOutputContainer');
 const fileNameInput = document.getElementById('fileNameInput');
 const presetSelect = document.getElementById('presetSelect');
+const profileSelect = document.getElementById('profileSelect');
 const viewportSelect = document.getElementById('viewportSelect');
 const colorControls = document.getElementById('colorControls');
 const fontControls = document.getElementById('fontControls');
@@ -1802,6 +1806,25 @@ function initializeRealPreviewViewport() {
   if (viewportSelect instanceof HTMLSelectElement) viewportSelect.value = realPreviewViewportKey;
 }
 
+function initializeRealPreviewProfile() {
+  const queryProfile = new URLSearchParams(window.location.search).get('profile');
+  let savedProfile = '';
+  try {
+    savedProfile = window.localStorage.getItem('gizmoConfiguratorProfile') || '';
+  } catch {
+  }
+
+  const requestedProfile = queryProfile || savedProfile;
+  if (REAL_PREVIEW_PROFILES.has(requestedProfile)) realPreviewProfile = requestedProfile;
+  if (profileSelect instanceof HTMLSelectElement) profileSelect.value = realPreviewProfile;
+}
+
+function getRealPreviewSource(source) {
+  const url = new URL(source, window.location.href);
+  url.searchParams.set('profile', realPreviewProfile);
+  return url.href;
+}
+
 function applyCssToRealPreview() {
   if (!(realPreviewFrame instanceof HTMLIFrameElement)) return false;
   if (!realPreviewFrame.getAttribute('src')) return false;
@@ -1901,7 +1924,7 @@ async function loadRealPreview() {
     if (ultaModeBadge instanceof HTMLElement && marker.client === 'DemoClient') {
       ultaModeBadge.textContent = 'ULTA DLL активна';
     }
-    realPreviewFrame.src = source;
+    realPreviewFrame.src = getRealPreviewSource(source);
   } catch (error) {
     realPreviewState = 'error';
     realPreviewShell?.classList.add('is-error');
@@ -4825,6 +4848,18 @@ viewportSelect?.addEventListener('change', () => {
   fitRealPreview();
 });
 
+profileSelect?.addEventListener('change', () => {
+  if (!(profileSelect instanceof HTMLSelectElement) || !REAL_PREVIEW_PROFILES.has(profileSelect.value)) return;
+  realPreviewProfile = profileSelect.value;
+  try {
+    window.localStorage.setItem('gizmoConfiguratorProfile', realPreviewProfile);
+  } catch {
+  }
+  realPreviewState = 'idle';
+  realPreviewFrame?.classList.remove('is-ready', 'is-error');
+  void loadRealPreview();
+});
+
 realPreviewFrame?.addEventListener('load', () => {
   if (!(realPreviewFrame instanceof HTMLIFrameElement) || !realPreviewFrame.getAttribute('src')) return;
   if (!applyCssToRealPreview()) {
@@ -4952,6 +4987,7 @@ cssDialog?.addEventListener('click', (event) => {
 });
 
 createPresetOptions();
+initializeRealPreviewProfile();
 initializeRealPreviewViewport();
 createColorControls();
 createFontControls();

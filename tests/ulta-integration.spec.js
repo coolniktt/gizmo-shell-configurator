@@ -39,6 +39,16 @@ test('ULTA CSS loads into the real Host.Web preview and core routes work', async
   expect(productCount).toBeGreaterThan(0);
   if (marker.client === 'DemoClient') expect(productCount).toBeGreaterThan(5);
 
+  if (marker.client === 'DemoClient') {
+    await page.locator('#profileSelect').selectOption('guest');
+    await expect(realPreview.locator('.ulta-mir-button')).toHaveCount(0, { timeout: 40_000 });
+    await expect(realPreview.locator('.ulta-wifi-button')).toHaveCount(0);
+
+    await page.locator('#profileSelect').selectOption('verify');
+    await expect(realPreview.locator('.ulta-mir-button')).toBeVisible({ timeout: 40_000 });
+    await expect(realPreview.locator('a[href="store"]')).toBeVisible();
+  }
+
   await realPreview.locator('a[href="apps"]').click();
   await expect.poll(async () => realPreview.locator('body').evaluate(() => location.pathname)).toBe('/real-client/apps');
   await expect(realPreview.locator('.giz-app-card')).not.toHaveCount(0);
