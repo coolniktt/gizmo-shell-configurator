@@ -12,10 +12,18 @@ test('ULTA CSS loads into the real Host.Web preview and core routes work', async
   expect(['TestClient', 'DemoClient']).toContain(marker.client);
   expect(marker.demoLogin).toBe(true);
 
+  await page.locator('#viewportSelect').selectOption('1920x1080');
+  await expect(page.locator('#realPreviewFrame')).toHaveCSS('width', '1920px');
+  await expect(page.locator('#realPreviewFrame')).toHaveCSS('height', '1080px');
+
   await expect(page.locator('#importCssStatus')).toHaveText('Импортирован: ulta-current.css');
 
   const realPreview = page.frameLocator('#realPreviewFrame');
   await expect(realPreview.locator('[client-theme]').first()).toBeAttached({ timeout: 40_000 });
+  await expect.poll(async () => realPreview.locator('body').evaluate(() => window.innerWidth)).toBe(1920);
+  await expect.poll(async () => realPreview.locator('body').evaluate(() => window.innerHeight)).toBe(1080);
+  await expect(realPreview.getByText('Всё', { exact: true }).first()).toBeVisible();
+  await expect(realPreview.getByText('Добавить в корзину', { exact: true }).first()).toBeVisible();
   await expect(realPreview.locator('#gizmoConfiguratorImportedCss')).toHaveCount(1);
   await expect.poll(async () => realPreview.locator('#gizmoConfiguratorImportedCss').evaluate((style) => style.textContent.length)).toBeGreaterThan(200_000);
   await expect.poll(async () => realPreview.locator('body').evaluate((body) => getComputedStyle(body).fontFamily)).toContain('Segoe UI');

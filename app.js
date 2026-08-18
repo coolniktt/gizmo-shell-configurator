@@ -799,7 +799,14 @@ let activePresetKey = 'original-gizmo';
 const activePreviewSurface = 'real';
 let realPreviewState = 'idle';
 let realPreviewResizeObserver = null;
-const REAL_PREVIEW_VIEWPORT = Object.freeze({ width: 1280, height: 760 });
+const REAL_PREVIEW_VIEWPORTS = Object.freeze({
+  '1280x760': Object.freeze({ width: 1280, height: 760 }),
+  '1366x768': Object.freeze({ width: 1366, height: 768 }),
+  '1600x900': Object.freeze({ width: 1600, height: 900 }),
+  '1920x1080': Object.freeze({ width: 1920, height: 1080 }),
+});
+const DEFAULT_REAL_PREVIEW_VIEWPORT = '1280x760';
+let realPreviewViewportKey = DEFAULT_REAL_PREVIEW_VIEWPORT;
 const THEME_KEYS = Object.keys(DEFAULT_THEME);
 const PRESET_THEME_KEYS = THEME_KEYS.filter((key) => key !== 'wallpaperImage' && key !== 'wallpaperName');
 const MAX_WALLPAPER_SIZE_BYTES = 8388608;
@@ -811,6 +818,7 @@ const cssOutput = document.getElementById('cssOutput');
 const cssOutputContainer = document.getElementById('cssOutputContainer');
 const fileNameInput = document.getElementById('fileNameInput');
 const presetSelect = document.getElementById('presetSelect');
+const viewportSelect = document.getElementById('viewportSelect');
 const colorControls = document.getElementById('colorControls');
 const fontControls = document.getElementById('fontControls');
 const rangeControls = document.getElementById('rangeControls');
@@ -1771,13 +1779,27 @@ function fitRealPreview() {
   const availableWidth = realPreviewShell.clientWidth;
   if (!availableWidth) return;
 
-  const scale = Math.min(1, availableWidth / REAL_PREVIEW_VIEWPORT.width);
-  const renderedWidth = REAL_PREVIEW_VIEWPORT.width * scale;
-  realPreviewFrame.style.width = `${REAL_PREVIEW_VIEWPORT.width}px`;
-  realPreviewFrame.style.height = `${REAL_PREVIEW_VIEWPORT.height}px`;
+  const viewport = REAL_PREVIEW_VIEWPORTS[realPreviewViewportKey];
+  const scale = Math.min(1, availableWidth / viewport.width);
+  const renderedWidth = viewport.width * scale;
+  realPreviewFrame.style.width = `${viewport.width}px`;
+  realPreviewFrame.style.height = `${viewport.height}px`;
   realPreviewFrame.style.marginLeft = `${Math.max(0, Math.round((availableWidth - renderedWidth) / 2))}px`;
   realPreviewFrame.style.transform = `scale(${scale})`;
-  realPreviewShell.style.height = `${Math.round(REAL_PREVIEW_VIEWPORT.height * scale)}px`;
+  realPreviewShell.style.height = `${Math.round(viewport.height * scale)}px`;
+}
+
+function initializeRealPreviewViewport() {
+  const queryViewport = new URLSearchParams(window.location.search).get('viewport');
+  let savedViewport = '';
+  try {
+    savedViewport = window.localStorage.getItem('gizmoConfiguratorViewport') || '';
+  } catch {
+  }
+
+  const requestedViewport = queryViewport || savedViewport;
+  if (requestedViewport in REAL_PREVIEW_VIEWPORTS) realPreviewViewportKey = requestedViewport;
+  if (viewportSelect instanceof HTMLSelectElement) viewportSelect.value = realPreviewViewportKey;
 }
 
 function applyCssToRealPreview() {
@@ -4793,6 +4815,16 @@ if (realPreviewShell instanceof HTMLElement && typeof ResizeObserver === 'functi
 }
 window.addEventListener('resize', fitRealPreview);
 
+viewportSelect?.addEventListener('change', () => {
+  if (!(viewportSelect instanceof HTMLSelectElement) || !(viewportSelect.value in REAL_PREVIEW_VIEWPORTS)) return;
+  realPreviewViewportKey = viewportSelect.value;
+  try {
+    window.localStorage.setItem('gizmoConfiguratorViewport', realPreviewViewportKey);
+  } catch {
+  }
+  fitRealPreview();
+});
+
 realPreviewFrame?.addEventListener('load', () => {
   if (!(realPreviewFrame instanceof HTMLIFrameElement) || !realPreviewFrame.getAttribute('src')) return;
   if (!applyCssToRealPreview()) {
@@ -4920,6 +4952,7 @@ cssDialog?.addEventListener('click', (event) => {
 });
 
 createPresetOptions();
+initializeRealPreviewViewport();
 createColorControls();
 createFontControls();
 createRangeControls();

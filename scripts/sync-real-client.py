@@ -32,7 +32,7 @@ PREVIEW_STYLE = f"""    <style id="{PREVIEW_STYLE_ID}">
                 grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
             }}
         }}
-    </style>
+</style>
 """
 ROOT_FRAMEWORK_FILES = (
     "Gizmo.Web.Components.dll",
@@ -82,6 +82,11 @@ def validate_runtime(root: Path, *, require_patched_base: bool, require_demo_log
         if environment_settings:
             raise RuntimeError(f"Generated runtime contains environment settings: {', '.join(environment_settings)}")
 
+        boot_config = json.loads((root / "_framework/blazor.boot.json").read_text(encoding="utf-8"))
+        satellite_resources = boot_config.get("resources", {}).get("satelliteResources", {})
+        if satellite_resources:
+            raise RuntimeError("Generated Russian preview runtime still exposes satellite resources")
+
     if require_demo_login:
         marker_path = root / "configurator-runtime.json"
         try:
@@ -105,6 +110,7 @@ def patch_index(index_path: Path) -> None:
         if "</head>" not in index_text:
             raise RuntimeError("Host.Web index.html does not contain a closing </head> tag")
         index_text = index_text.replace("</head>", f"{PREVIEW_STYLE}</head>", 1)
+
     index_path.write_text(index_text, encoding="utf-8")
 
 
@@ -116,6 +122,19 @@ def sanitize_appsettings(runtime: Path) -> None:
         settings_text, replacements = re.subn(pattern, rf'\1"{local_value}"', settings_text, count=1)
         if replacements != 1:
             raise RuntimeError(f"Host.Web appsettings.json does not contain {key}")
+
+    language_pattern = r'("PreferedLanguage"\s*:\s*)"[^"]*"'
+    settings_text, replacements = re.subn(language_pattern, r'\1"ru-RU"', settings_text, count=1)
+    if replacements == 0:
+        client_interface_pattern = r'("ClientInterface"\s*:\s*\{)'
+        settings_text, replacements = re.subn(
+            client_interface_pattern,
+            r'\1\n    "PreferedLanguage": "ru-RU",',
+            settings_text,
+            count=1,
+        )
+        if replacements != 1:
+            raise RuntimeError("Host.Web appsettings.json does not contain ClientInterface")
     settings_path.write_text(settings_text, encoding="utf-8")
 
     for environment_settings in runtime.glob("appsettings.*.json"):
@@ -127,6 +146,16 @@ def remove_precompressed_assets(runtime: Path) -> None:
     for pattern in ("*.br", "*.gz"):
         for asset in runtime.rglob(pattern):
             asset.unlink()
+
+
+def disable_satellite_resources(runtime: Path) -> None:
+    boot_path = runtime / "_framework/blazor.boot.json"
+    boot_config = json.loads(boot_path.read_text(encoding="utf-8"))
+    resources = boot_config.get("resources")
+    if not isinstance(resources, dict) or "satelliteResources" not in resources:
+        raise RuntimeError("Host.Web runtime does not declare satellite resources")
+    resources["satelliteResources"] = {}
+    boot_path.write_text(json.dumps(boot_config, indent=2) + "\n", encoding="utf-8")
 
 
 def synchronize_root_framework_alias(runtime: Path) -> None:
@@ -166,6 +195,7 @@ def synchronize(
         patch_index(staged / "index.html")
         sanitize_appsettings(staged)
         remove_precompressed_assets(staged)
+        disable_satellite_resources(staged)
         (staged / "configurator-runtime.json").write_text(
             json.dumps(
                 {

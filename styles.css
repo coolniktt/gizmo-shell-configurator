@@ -4672,14 +4672,16 @@ body {
   min-width: 0;
 }
 
-.preset-picker {
+.preset-picker,
+.viewport-picker {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
 }
 
-.preset-picker > span {
+.preset-picker > span,
+.viewport-picker > span {
   color: #8b96aa;
   font-size: 11px;
   font-weight: 800;
@@ -4687,7 +4689,8 @@ body {
   text-transform: uppercase;
 }
 
-.preset-picker select {
+.preset-picker select,
+.viewport-picker select {
   width: clamp(210px, 19vw, 330px);
   height: 40px;
   padding: 0 12px;
@@ -4698,7 +4701,12 @@ body {
   box-shadow: 0 0 0 1px rgba(67, 143, 255, 0.18);
 }
 
+.viewport-picker select {
+  width: 142px;
+}
+
 .preset-picker select:focus-visible,
+.viewport-picker select:focus-visible,
 .toolbar-button:focus-visible,
 .dialog-close-button:focus-visible {
   outline: 2px solid #79adff;
@@ -5270,6 +5278,10 @@ body {
     width: 210px;
   }
 
+  .viewport-picker select {
+    width: 132px;
+  }
+
   .toolbar-button {
     padding-inline: 10px;
     font-size: 11px;
@@ -5337,11 +5349,13 @@ body {
     width: 100%;
   }
 
-  .preset-picker {
+  .preset-picker,
+  .viewport-picker {
     min-width: 250px;
   }
 
-  .preset-picker select {
+  .preset-picker select,
+  .viewport-picker select {
     width: 100%;
   }
 

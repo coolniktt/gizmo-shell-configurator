@@ -47,6 +47,15 @@
             <span>Preset</span>
             <select id="presetSelect" aria-label="Выбрать пресет темы"></select>
           </label>
+          <label class="viewport-picker" for="viewportSelect">
+            <span>Экран</span>
+            <select id="viewportSelect" aria-label="Разрешение предпросмотра">
+              <option value="1280x760">1280 × 760</option>
+              <option value="1366x768">1366 × 768</option>
+              <option value="1600x900">1600 × 900</option>
+              <option value="1920x1080">1920 × 1080</option>
+            </select>
+          </label>
           <button id="resetThemeBtn" class="toolbar-button" type="button">↻ Сбросить</button>
           <button id="importCssBtn" class="toolbar-button" type="button">↑ Импорт CSS</button>
           <button id="downloadCssBtn" class="toolbar-button" type="button">↓ Скачать CSS</button>
@@ -670,7 +679,7 @@
             <div id="realPreviewShell" class="real-preview-shell">
               <div id="realPreviewLoading" class="real-preview-message">
                 <strong>Загрузка настоящего Gizmo.Client.UI.Host.Web…</strong>
-                <span>Blazor WebAssembly запускается локально с TestClient. После загрузки войдите как demo / demo.</span>
+                <span>Blazor WebAssembly запускается локально с тестовыми данными, без Gizmo Server.</span>
               </div>
               <iframe
                 id="realPreviewFrame"

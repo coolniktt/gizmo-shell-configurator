@@ -457,6 +457,46 @@ TEST_CLIENT_RANGE_PATCHES = (
 
 DEMO_CLIENT_PATCHES = (
     (
+        Path("Gizmo.Client.UI.Host.Web/Program.cs"),
+        """using System;
+using System.Threading.Tasks;""",
+        """using System;
+using System.Globalization;
+using System.Threading.Tasks;""",
+    ),
+    (
+        Path("Gizmo.Client.UI.Host.Web/Program.cs"),
+        """        public static async Task Main(string[] args)
+        {
+            var hostBuilder = WebAssemblyHostBuilder.CreateDefault(args);""",
+        """        public static async Task Main(string[] args)
+        {
+            var culture = CultureInfo.GetCultureInfo("ru-RU");
+            CultureInfo.CurrentCulture = culture;
+            CultureInfo.CurrentUICulture = culture;
+            CultureInfo.DefaultThreadCurrentCulture = culture;
+            CultureInfo.DefaultThreadCurrentUICulture = culture;
+
+            var hostBuilder = WebAssemblyHostBuilder.CreateDefault(args);""",
+    ),
+    (
+        Path("Submodules/Gizmo.Client.UI.Services/Gizmo.Client.UI.Services/Services/WebLocalizationService.cs"),
+        """        public override Task SetCurrentCultureAsync(CultureInfo culture)
+        {
+            CultureInfo.DefaultThreadCurrentCulture = culture;
+            CultureInfo.DefaultThreadCurrentUICulture = culture;
+            return base.SetCurrentCultureAsync(culture);
+        }""",
+        """        public override Task SetCurrentCultureAsync(CultureInfo culture)
+        {
+            CultureInfo.CurrentCulture = culture;
+            CultureInfo.CurrentUICulture = culture;
+            CultureInfo.DefaultThreadCurrentCulture = culture;
+            CultureInfo.DefaultThreadCurrentUICulture = culture;
+            return base.SetCurrentCultureAsync(culture);
+        }""",
+    ),
+    (
         Path("Submodules/Gizmo.Client.UI.Services/Gizmo.Client.UI.Services/Client/DemoClient.cs"),
         """            LoginStateChange?.Invoke(this, new UserLoginStateChangeEventArgs(_iUserProfile, LoginState.LoginCompleted) { RequiredUserInformation = UserInfoTypes.Country });""",
         """            LoginStateChange?.Invoke(this, new UserLoginStateChangeEventArgs(_iUserProfile, LoginState.LoginCompleted));""",
@@ -618,6 +658,13 @@ def apply_fixture_patches(source_root: Path, client_profile: str) -> None:
         if end_index < 0:
             raise RuntimeError(f"Unsupported source shape in {path}: fixture range end not found")
         path.write_text(text[:start_index] + replacement + "\n\n" + text[end_index:], encoding="utf-8")
+
+    resources_root = source_root / "Submodules/Gizmo.Client.UI.Resources/Gizmo.Client.UI.Resources/Properties"
+    russian_resources = resources_root / "Resources.ru-ru.resx"
+    neutral_resources = resources_root / "Resources.resx"
+    if not russian_resources.is_file() or not neutral_resources.is_file():
+        raise RuntimeError("Russian localization resources were not found")
+    shutil.copy2(russian_resources, neutral_resources)
 
 
 def run(command: list[str], *, cwd: Path) -> None:
