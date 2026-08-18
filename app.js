@@ -827,6 +827,7 @@ const importCssInput = document.getElementById('importCssInput');
 const importCssStatus = document.getElementById('importCssStatus');
 const realPreviewShell = document.getElementById('realPreviewShell');
 const realPreviewFrame = document.getElementById('realPreviewFrame');
+const ultaModeBadge = document.getElementById('ultaModeBadge');
 const realPreviewLoading = document.getElementById('realPreviewLoading');
 const cssDialog = document.getElementById('cssDialog');
 const closeCssDialogBtn = document.getElementById('closeCssDialogBtn');
@@ -4429,10 +4430,46 @@ async function loadOptionalUltaPreviewCss() {
     const cssText = await response.text();
     const cssFile = new File([cssText], 'ulta-current.css', { type: 'text/css' });
     await importPreviewCss(cssFile);
+    if (ultaModeBadge instanceof HTMLElement) ultaModeBadge.hidden = false;
   } catch (error) {
     if (importCssStatus) importCssStatus.textContent = 'ULTA CSS не загружен';
     console.error(error);
   }
+}
+
+async function navigateOptionalRealPreviewRoute() {
+  const requestedRoute = new URLSearchParams(window.location.search).get('route');
+  const allowedRoutes = new Set(['home', 'apps', 'shop', 'profile']);
+  if (!allowedRoutes.has(requestedRoute) || !(realPreviewFrame instanceof HTMLIFrameElement)) return;
+
+  for (let attempt = 0; attempt < 160; attempt += 1) {
+    const frameDocument = realPreviewFrame.contentDocument;
+    const frameWindow = realPreviewFrame.contentWindow;
+    const path = frameWindow?.location.pathname || '';
+
+    if (path.endsWith(`/${requestedRoute}`)) {
+      if (ultaModeBadge instanceof HTMLElement) {
+        ultaModeBadge.textContent = `ULTA CSS активен · ${requestedRoute.toUpperCase()}`;
+      }
+      return;
+    }
+
+    if (frameDocument) {
+      if (/\/real-client\/?$/.test(path)) {
+        const continueButton = Array.from(frameDocument.querySelectorAll('button')).find((button) => {
+          const text = button.textContent?.trim().toLowerCase() || '';
+          return text === 'continue' || text === 'продолжить';
+        });
+        continueButton?.click();
+      } else {
+        frameDocument.querySelector(`a[href="${requestedRoute}"]`)?.click();
+      }
+    }
+
+    await new Promise((resolve) => window.setTimeout(resolve, 250));
+  }
+
+  console.warn(`Could not navigate the Real Host.Web preview to ${requestedRoute}`);
 }
 
 function clearImportedPreviewCss() {
@@ -4769,6 +4806,7 @@ realPreviewFrame?.addEventListener('load', () => {
   realPreviewShell?.classList.add('is-ready');
   fitRealPreview();
   updateApplyState();
+  void navigateOptionalRealPreviewRoute();
 });
 
 previewModeTabs?.addEventListener('click', (event) => {

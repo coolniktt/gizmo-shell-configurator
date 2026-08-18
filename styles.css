@@ -655,6 +655,20 @@ input {
   margin-top: 12px;
 }
 
+.ulta-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 1px solid rgba(0, 212, 255, 0.55);
+  border-radius: 6px;
+  color: #00d4ff;
+  background: rgba(0, 212, 255, 0.1);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .primary-button:disabled,
 .ghost-button:disabled {
   opacity: 0.55;
