@@ -4419,6 +4419,22 @@ async function importPreviewCss(file) {
   updateExportSummary();
 }
 
+async function loadOptionalUltaPreviewCss() {
+  if (new URLSearchParams(window.location.search).get('ulta') !== '1') return;
+
+  try {
+    const response = await fetch('./ulta-current.css', { cache: 'no-store' });
+    if (!response.ok) throw new Error(`ULTA CSS request failed: ${response.status}`);
+
+    const cssText = await response.text();
+    const cssFile = new File([cssText], 'ulta-current.css', { type: 'text/css' });
+    await importPreviewCss(cssFile);
+  } catch (error) {
+    if (importCssStatus) importCssStatus.textContent = 'ULTA CSS не загружен';
+    console.error(error);
+  }
+}
+
 function clearImportedPreviewCss() {
   importedRawCss = '';
   if (draftThemeBeforeImport && appliedThemeBeforeImport) {
@@ -4871,3 +4887,4 @@ setPreviewMode(activePreviewMode);
 setPreviewSurface(activePreviewSurface);
 updateImportedCssState();
 renderAll(true, true);
+void loadOptionalUltaPreviewCss();

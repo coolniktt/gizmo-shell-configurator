@@ -11,6 +11,8 @@ node_modules/
 playwright-console.log
 .hermes/
 _generated-current-export.css
+ulta-current.css
+.ulta-server-*.pid
 real-client/
 _framework/
 test-results/
