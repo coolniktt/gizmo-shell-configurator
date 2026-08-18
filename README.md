@@ -51,7 +51,8 @@ SPA-приложение для визуальной настройки обол
 ## Настоящий Gizmo Client preview
 
 Центральный preview автоматически открывает реальные Razor/Blazor-компоненты из
-`Gizmo.Client.UI.Host.Web`. Host использует встроенный `TestClient`, поэтому
+`Gizmo.Client.UI.Host.Web`. Сборщик распознаёт как современный `TestClient`, так
+и старый `DemoClient` из Gizmo v2, поэтому
 соединение с Gizmo Server, API, авторизация сервера и realtime не требуются.
 Для входа используются `demo / demo`; после входа доступны настоящие страницы
 `Home`, `Apps`, `Shop` и `Profile` с внутренней Blazor-навигацией.
@@ -161,18 +162,20 @@ docker compose down
 npm run build:real-client
 ```
 
-Скрипт создаёт изолированный временный Git worktree, отключает в нём блокирующую
+Скрипт создаёт изолированное временное дерево исходников, отключает в нём блокирующую
 тестовую резервацию, делает маршруты совместимыми с `/real-client/`, публикует
 Host.Web и синхронизирует runtime с marker `demoLogin: true`. Рабочая копия
-внешнего репозитория не изменяется даже при аварийном завершении сборки.
-Demo fixture заранее заполняет Login значениями `demo` / `demo` и возвращает
-ровно 4 приложения и 4 товара через настоящий `TestClient`, поэтому Apps и
-Shop используют нативные Blazor-карточки, а не HTML-моки конфигуратора.
+внешнего репозитория не изменяется даже при аварийном завершении сборки. Режим
+`--source-mode copy` включает текущие локальные изменения, не редактируя исходную
+папку. Demo fixture заранее заполняет Login значениями `demo` / `demo`; Apps и
+Shop используют нативные Blazor-карточки выбранного тестового клиента, а не
+HTML-моки конфигуратора.
 
 Для другого расположения исходников или уже готового publish output:
 
 ```bash
 npm run build:real-client -- --source-root /path/to/Gizmo.Client.UI
+npm run build:real-client -- --source-root /path/to/Gizmo.Client.UI --source-mode copy --client-profile DemoClient
 npm run sync:real-client -- --source /path/to/publish/wwwroot
 ```
 

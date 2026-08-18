@@ -76,6 +76,8 @@ exit /b
 
 :try_source
 if not exist "%~1\Gizmo.Client.UI.Host.Web\Gizmo.Client.UI.Host.Web.csproj" exit /b
-if not exist "%~1\Submodules\Gizmo.Client.UI.Services\Gizmo.Client.UI.Services\Client\TestClient.cs" exit /b
+if exist "%~1\Submodules\Gizmo.Client.UI.Services\Gizmo.Client.UI.Services\Client\TestClient.cs" goto source_found
+if not exist "%~1\Submodules\Gizmo.Client.UI.Services\Gizmo.Client.UI.Services\Client\DemoClient.cs" exit /b
+:source_found
 set "GIZMO_CLIENT_UI_SOURCE=%~f1"
 exit /b

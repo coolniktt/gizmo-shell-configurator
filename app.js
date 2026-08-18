@@ -1863,7 +1863,7 @@ async function loadRealPreview() {
   realPreviewShell?.classList.remove('is-ready', 'is-error');
   setRealPreviewMessage(
     'Загрузка настоящего Gizmo.Client.UI.Host.Web…',
-    'Blazor WebAssembly запускается локально с TestClient, без Gizmo Server.',
+    'Blazor WebAssembly запускается локально с тестовыми данными, без Gizmo Server.',
   );
   updateApplyState();
 
@@ -1872,8 +1872,12 @@ async function loadRealPreview() {
     const response = await fetch(markerUrl, { cache: 'no-store' });
     if (!response.ok) throw new Error(`Host.Web runtime marker returned ${response.status}`);
     const marker = await response.json();
-    if (marker?.host !== 'Gizmo.Client.UI.Host.Web' || marker?.client !== 'TestClient') {
+    if (marker?.host !== 'Gizmo.Client.UI.Host.Web' || !['TestClient', 'DemoClient'].includes(marker?.client)) {
       throw new Error('Unexpected Host.Web runtime marker');
+    }
+    realPreviewFrame.dataset.client = marker.client;
+    if (ultaModeBadge instanceof HTMLElement && marker.client === 'DemoClient') {
+      ultaModeBadge.textContent = 'ULTA DLL активна';
     }
     realPreviewFrame.src = source;
   } catch (error) {
@@ -4449,7 +4453,8 @@ async function navigateOptionalRealPreviewRoute() {
 
     if (path.endsWith(`/${requestedRoute}`)) {
       if (ultaModeBadge instanceof HTMLElement) {
-        ultaModeBadge.textContent = `ULTA CSS активен · ${requestedRoute.toUpperCase()}`;
+        const runtimeLabel = realPreviewFrame.dataset.client === 'DemoClient' ? 'ULTA DLL' : 'ULTA CSS активен';
+        ultaModeBadge.textContent = `${runtimeLabel} · ${requestedRoute.toUpperCase()}`;
       }
       return;
     }

@@ -9,6 +9,7 @@ import re
 import shutil
 import sys
 import tempfile
+from datetime import datetime, timezone
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -148,7 +149,14 @@ def validate_root_framework_alias(runtime: Path) -> None:
         raise RuntimeError(f"Missing root framework aliases in {alias_root}: {', '.join(missing)}")
 
 
-def synchronize(source: Path, destination: Path, *, demo_login: bool = False) -> None:
+def synchronize(
+    source: Path,
+    destination: Path,
+    *,
+    demo_login: bool = False,
+    client: str = "TestClient",
+    source_root: Path | None = None,
+) -> None:
     validate_runtime(source, require_patched_base=False)
     destination.parent.mkdir(parents=True, exist_ok=True)
 
@@ -164,8 +172,10 @@ def synchronize(source: Path, destination: Path, *, demo_login: bool = False) ->
                     "generated": True,
                     "baseHref": BASE_HREF,
                     "host": "Gizmo.Client.UI.Host.Web",
-                    "client": "TestClient",
+                    "client": client,
                     "demoLogin": demo_login,
+                    "generatedAt": datetime.now(timezone.utc).isoformat(),
+                    "sourceRoot": str(source_root) if source_root else None,
                 },
                 indent=2,
             )
@@ -194,6 +204,8 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Mark a synchronized runtime built with the demo-login fixture patches.",
     )
+    parser.add_argument("--client", choices=("TestClient", "DemoClient"), default="TestClient")
+    parser.add_argument("--source-root", type=Path)
     parser.add_argument(
         "--require-demo-login",
         action="store_true",
@@ -217,7 +229,13 @@ def main() -> int:
             validate_root_framework_alias(destination)
             print(f"Real Host.Web preview is valid: {destination}")
         else:
-            synchronize(source, destination, demo_login=args.demo_login)
+            synchronize(
+                source,
+                destination,
+                demo_login=args.demo_login,
+                client=args.client,
+                source_root=args.source_root.expanduser().resolve() if args.source_root else None,
+            )
             print(f"Synchronized Real Host.Web preview: {source} -> {destination}")
     except (OSError, RuntimeError) as error:
         print(f"sync-real-client: {error}", file=sys.stderr)

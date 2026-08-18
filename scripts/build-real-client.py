@@ -14,7 +14,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SOURCE_ROOT = PROJECT_ROOT.parent / "Gizmo.Client.UI"
 
-PATCHES = (
+TEST_CLIENT_PATCHES = (
     (
         Path("Submodules/Gizmo.Client.UI.Services/Gizmo.Client.UI.Services/Client/TestClient.cs"),
         """            return Task.FromResult<NextHostReservationModel?>(new NextHostReservationModel()
@@ -195,7 +195,7 @@ PATCHES = (
     ),
 )
 
-RANGE_PATCHES = (
+TEST_CLIENT_RANGE_PATCHES = (
     (
         Path("Submodules/Gizmo.Client.UI.Services/Gizmo.Client.UI.Services/Client/TestClient.cs"),
         "            _userApplicationCategories = Enumerable.Range(1, 5).Select(i => new UserApplicationCategoryModel()",
@@ -455,9 +455,149 @@ RANGE_PATCHES = (
     ),
 )
 
+DEMO_CLIENT_PATCHES = (
+    (
+        Path("Submodules/Gizmo.Client.UI.Services/Gizmo.Client.UI.Services/Client/DemoClient.cs"),
+        """            LoginStateChange?.Invoke(this, new UserLoginStateChangeEventArgs(_iUserProfile, LoginState.LoginCompleted) { RequiredUserInformation = UserInfoTypes.Country });""",
+        """            LoginStateChange?.Invoke(this, new UserLoginStateChangeEventArgs(_iUserProfile, LoginState.LoginCompleted));""",
+    ),
+    (
+        Path("Submodules/Gizmo.Client.Shared/Gizmo.Client.Shared/Code/ClientRoutes.cs"),
+        """    public class ClientRoutes
+    {
+        public const string LoginRoute = "/";""",
+        """    public class ClientRoutes
+    {
+        public static string ToHref(string route)
+        {
+            return route == "/" ? "./" : route.TrimStart('/');
+        }
 
-def apply_fixture_patches(source_root: Path) -> None:
-    for relative_path, old, new in PATCHES:
+        public const string LoginRoute = "/";""",
+    ),
+    (
+        Path("Gizmo.Client.UI/Shared/HeaderModulesMenuItem.razor"),
+        '<NavLink href="@MetaData.DefaultRoute"',
+        '<NavLink href="@ClientRoutes.ToHref(MetaData.DefaultRoute)"',
+    ),
+    (
+        Path("Gizmo.Client.UI/Pages/Login/Login.razor"),
+        '<a tabindex="-1" href="@ClientRoutes.PasswordRecoveryRoute">',
+        '<a tabindex="-1" href="@ClientRoutes.ToHref(ClientRoutes.PasswordRecoveryRoute)">',
+    ),
+    (
+        Path("Gizmo.Client.UI/Pages/Login/Login.razor.cs"),
+        """            this.SubscribeChange(UserRegisterConfigurationViewState);
+
+            //await InvokeVoidAsync("navigationBlock");""",
+        """            this.SubscribeChange(UserRegisterConfigurationViewState);
+
+            UserLoginService.SetLoginName("demo");
+            UserLoginService.SetPassword("demo");
+
+            //await InvokeVoidAsync("navigationBlock");""",
+    ),
+    (
+        Path("Gizmo.Client.UI/Shared/MenuUserLinks.razor"),
+        '<a href="@(ViewState.IsGuest ? ClientRoutes.UserProductsRoute : ClientRoutes.UserProfileRoute)"',
+        '<a href="@ClientRoutes.ToHref(ViewState.IsGuest ? ClientRoutes.UserProductsRoute : ClientRoutes.UserProfileRoute)"',
+    ),
+    (
+        Path("Submodules/Gizmo.Client.UI.Services/Gizmo.Client.UI.Services/View/Services/AppsPageViewService.cs"),
+        """        public Task SetSelectedSortingOption(ApplicationSortingOption value)
+        {""",
+        """        public Task RefreshAsync(CancellationToken cancellationToken = default) =>
+            RefilterRequest(cancellationToken);
+
+        public Task SetSelectedSortingOption(ApplicationSortingOption value)
+        {""",
+    ),
+    (
+        Path("Gizmo.Client.UI/Pages/Apps/AppsIndex.razor.cs"),
+        """        protected override void OnInitialized()
+        {
+            this.SubscribeChange(ViewState);
+            this.SubscribeChange(AdvertisementsViewState);
+
+            base.OnInitialized();
+        }""",
+        """        protected override async Task OnInitializedAsync()
+        {
+            this.SubscribeChange(ViewState);
+            this.SubscribeChange(AdvertisementsViewState);
+
+            await AppsPageService.RefreshAsync();
+            await base.OnInitializedAsync();
+        }""",
+    ),
+    (
+        Path("Submodules/Gizmo.Client.UI.Services/Gizmo.Client.UI.Services/View/Services/Lookup/AppExeViewStateLookupService.cs"),
+        """                if (item.Value.DeploymentProfiles.Count() > 0)
+                {
+                    item.Value.IsFileAccessible = true;
+                }
+                else if (System.IO.File.Exists(path))
+                {
+                    item.Value.IsFileAccessible = true;
+                }
+                else
+                {
+                    item.Value.IsFileAccessible = false;
+                }""",
+        """                item.Value.IsFileAccessible = true;""",
+    ),
+    (
+        Path("Submodules/Gizmo.Client.UI.Services/Gizmo.Client.UI.Services/View/Services/Lookup/AppViewStateLookupService.cs"),
+        """            var appExeViewStateLookupService = ServiceProvider.GetRequiredService<AppExeViewStateLookupService>();
+
+            var appExeViewStates = await appExeViewStateLookupService.GetFilteredStatesAsync(cancellationToken);
+
+            return states.Where(state => _gizmoClient.AppCurrentProfilePass(state.ApplicationId))
+                         .Where(state => appExeViewStates.Where(a => a.ApplicationId == state.ApplicationId).Count() > 0)
+                         .ToList();""",
+        """            return states.Where(state => _gizmoClient.AppCurrentProfilePass(state.ApplicationId))
+                         .ToList();""",
+    ),
+)
+
+DEMO_CLIENT_RANGE_PATCHES = (
+    (
+        Path("Submodules/Gizmo.Client.UI.Services/Gizmo.Client.UI.Services/Client/DemoClient.cs"),
+        "        public Task<PagedList<UserAgreementModel>> UserAgreementsPendingGetAsync(UserAgreementsFilter filter, CancellationToken cancellationToken = default)",
+        "        public Task<UpdateResult> UserAgreementAcceptAsync(int userAgreementId, CancellationToken cancellationToken = default)",
+        """        public Task<PagedList<UserAgreementModel>> UserAgreementsPendingGetAsync(UserAgreementsFilter filter, CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult(new PagedList<UserAgreementModel>(Array.Empty<UserAgreementModel>()));
+        }
+
+""",
+    ),
+)
+
+CLIENT_FILES = {
+    "TestClient": Path("Submodules/Gizmo.Client.UI.Services/Gizmo.Client.UI.Services/Client/TestClient.cs"),
+    "DemoClient": Path("Submodules/Gizmo.Client.UI.Services/Gizmo.Client.UI.Services/Client/DemoClient.cs"),
+}
+
+
+def detect_client_profile(source_root: Path, requested_profile: str) -> str:
+    if requested_profile != "auto":
+        client_file = CLIENT_FILES[requested_profile]
+        if not (source_root / client_file).is_file():
+            raise RuntimeError(f"{requested_profile} was requested but not found in {source_root}")
+        return requested_profile
+
+    for profile, relative_path in CLIENT_FILES.items():
+        if (source_root / relative_path).is_file():
+            return profile
+    raise RuntimeError(f"Neither TestClient nor DemoClient was found in {source_root}")
+
+
+def apply_fixture_patches(source_root: Path, client_profile: str) -> None:
+    patches = TEST_CLIENT_PATCHES if client_profile == "TestClient" else DEMO_CLIENT_PATCHES
+    range_patches = TEST_CLIENT_RANGE_PATCHES if client_profile == "TestClient" else DEMO_CLIENT_RANGE_PATCHES
+
+    for relative_path, old, new in patches:
         path = source_root / relative_path
         text = path.read_text(encoding="utf-8")
         if new in text:
@@ -466,7 +606,7 @@ def apply_fixture_patches(source_root: Path) -> None:
             raise RuntimeError(f"Unsupported source shape in {path}: expected one fixture patch target")
         path.write_text(text.replace(old, new, 1), encoding="utf-8")
 
-    for relative_path, start, end, replacement in RANGE_PATCHES:
+    for relative_path, start, end, replacement in range_patches:
         path = source_root / relative_path
         text = path.read_text(encoding="utf-8")
         if replacement in text:
@@ -496,6 +636,7 @@ def copy_source_tree(source_root: Path, worktree: Path) -> None:
             "bin",
             "obj",
             "node_modules",
+            ".git",
             ".vs",
             ".vscode/.ropeproject",
         ),
@@ -506,6 +647,17 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-root", type=Path, default=DEFAULT_SOURCE_ROOT)
     parser.add_argument("--configuration", default="Release")
+    parser.add_argument(
+        "--source-mode",
+        choices=("auto", "worktree", "copy"),
+        default="auto",
+        help="Use a clean git worktree or copy the current source including local changes.",
+    )
+    parser.add_argument(
+        "--client-profile",
+        choices=("auto", "TestClient", "DemoClient"),
+        default="auto",
+    )
     return parser.parse_args()
 
 
@@ -517,11 +669,22 @@ def main() -> int:
         print(f"build-real-client: Host.Web project not found: {source_project}", file=sys.stderr)
         return 1
 
+    try:
+        client_profile = detect_client_profile(source_root, args.client_profile)
+    except RuntimeError as error:
+        print(f"build-real-client: {error}", file=sys.stderr)
+        return 1
+
+    print(f"build-real-client: detected {client_profile}", flush=True)
+
     with tempfile.TemporaryDirectory(prefix="gizmo-client-ui-preview-") as temp_dir:
         worktree = Path(temp_dir) / "source"
         worktree_registered = False
         try:
-            if (source_root / ".git").exists():
+            use_worktree = args.source_mode == "worktree" or (
+                args.source_mode == "auto" and (source_root / ".git").exists()
+            )
+            if use_worktree:
                 try:
                     run(["git", "worktree", "prune"], cwd=source_root)
                     run(["git", "worktree", "add", "--detach", str(worktree), "HEAD"], cwd=source_root)
@@ -542,7 +705,7 @@ def main() -> int:
             else:
                 copy_source_tree(source_root, worktree)
 
-            apply_fixture_patches(worktree)
+            apply_fixture_patches(worktree, client_profile)
             client_project = worktree / "Gizmo.Client.UI"
             run(["npm", "install"], cwd=client_project)
             run(["npm", "run", "build_prod"], cwd=client_project)
@@ -561,6 +724,10 @@ def main() -> int:
                     "--source",
                     str(publish_root),
                     "--demo-login",
+                    "--client",
+                    client_profile,
+                    "--source-root",
+                    str(source_root),
                 ],
                 cwd=PROJECT_ROOT,
             )
@@ -584,7 +751,7 @@ def main() -> int:
                     check=False,
                 )
 
-    print("Built demo-login Real Host.Web runtime from an isolated temporary worktree.")
+    print(f"Built demo-login Real Host.Web runtime with {client_profile} from an isolated source copy.")
     return 0
 
 
