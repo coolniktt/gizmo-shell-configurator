@@ -498,8 +498,31 @@ using System.Threading.Tasks;""",
     ),
     (
         Path("Submodules/Gizmo.Client.UI.Services/Gizmo.Client.UI.Services/Client/DemoClient.cs"),
+        """            _iUserProfile = new DemoUserProfile()
+            {
+                UserName = _userProfile.Username,""",
+        """            _iUserProfile = new DemoUserProfile()
+            {
+                Id = 1,
+                UserName = _userProfile.Username,""",
+    ),
+    (
+        Path("Submodules/Gizmo.Client.UI.Services/Gizmo.Client.UI.Services/Client/DemoClient.cs"),
         """            LoginStateChange?.Invoke(this, new UserLoginStateChangeEventArgs(_iUserProfile, LoginState.LoginCompleted) { RequiredUserInformation = UserInfoTypes.Country });""",
         """            LoginStateChange?.Invoke(this, new UserLoginStateChangeEventArgs(_iUserProfile, LoginState.LoginCompleted));""",
+    ),
+    (
+        Path("Submodules/Gizmo.Client.UI.Services/Gizmo.Client.UI.Services/Client/DemoClient.cs"),
+        """            LoginStateChange?.Invoke(this, new UserLoginStateChangeEventArgs(_iUserProfile, LoginState.LoggedIn));
+
+            LoginStateChange?.Invoke(this, new UserLoginStateChangeEventArgs(_iUserProfile, LoginState.LoginCompleted));
+
+            IsUserLoggedIn = true;""",
+        """            IsUserLoggedIn = true;
+
+            LoginStateChange?.Invoke(this, new UserLoginStateChangeEventArgs(_iUserProfile, LoginState.LoggedIn));
+
+            LoginStateChange?.Invoke(this, new UserLoginStateChangeEventArgs(_iUserProfile, LoginState.LoginCompleted));""",
     ),
     (
         Path("Submodules/Gizmo.Client.Shared/Gizmo.Client.Shared/Code/ClientRoutes.cs"),

@@ -24,6 +24,10 @@ test('ULTA CSS loads into the real Host.Web preview and core routes work', async
   await expect.poll(async () => realPreview.locator('body').evaluate(() => window.innerHeight)).toBe(1080);
   await expect(realPreview.getByText('Всё', { exact: true }).first()).toBeVisible();
   await expect(realPreview.getByText('Добавить в корзину', { exact: true }).first()).toBeVisible();
+  await expect(realPreview.locator('.ulta-mir-button')).toBeVisible();
+  await expect(realPreview.locator('.ulta-wifi-button')).toBeVisible();
+  await expect(realPreview.locator('.giz-shop__cat-btn').first()).toHaveCSS('font-family', /Segoe UI/);
+  await expect(realPreview.locator('.giz-shop__cat-btn').first()).toHaveCSS('font-size', '18px');
   await expect(realPreview.locator('#gizmoConfiguratorImportedCss')).toHaveCount(1);
   await expect.poll(async () => realPreview.locator('#gizmoConfiguratorImportedCss').evaluate((style) => style.textContent.length)).toBeGreaterThan(200_000);
   await expect.poll(async () => realPreview.locator('body').evaluate((body) => getComputedStyle(body).fontFamily)).toContain('Segoe UI');
