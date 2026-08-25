@@ -810,6 +810,7 @@ let realPreviewViewportKey = DEFAULT_REAL_PREVIEW_VIEWPORT;
 const REAL_PREVIEW_PROFILES = new Set(['guest', 'registered', 'verify']);
 const DEFAULT_REAL_PREVIEW_PROFILE = 'registered';
 let realPreviewProfile = DEFAULT_REAL_PREVIEW_PROFILE;
+let realPreviewAgreementsEnabled = false;
 const THEME_KEYS = Object.keys(DEFAULT_THEME);
 const PRESET_THEME_KEYS = THEME_KEYS.filter((key) => key !== 'wallpaperImage' && key !== 'wallpaperName');
 const MAX_WALLPAPER_SIZE_BYTES = 8388608;
@@ -823,6 +824,7 @@ const fileNameInput = document.getElementById('fileNameInput');
 const presetSelect = document.getElementById('presetSelect');
 const profileSelect = document.getElementById('profileSelect');
 const viewportSelect = document.getElementById('viewportSelect');
+const agreementsToggle = document.getElementById('agreementsToggle');
 const colorControls = document.getElementById('colorControls');
 const fontControls = document.getElementById('fontControls');
 const rangeControls = document.getElementById('rangeControls');
@@ -1819,9 +1821,23 @@ function initializeRealPreviewProfile() {
   if (profileSelect instanceof HTMLSelectElement) profileSelect.value = realPreviewProfile;
 }
 
+function initializeRealPreviewAgreements() {
+  const queryAgreements = new URLSearchParams(window.location.search).get('agreements');
+  let savedAgreements = '';
+  try {
+    savedAgreements = window.localStorage.getItem('gizmoConfiguratorAgreements') || '';
+  } catch {
+  }
+
+  const requestedAgreements = queryAgreements ?? savedAgreements;
+  realPreviewAgreementsEnabled = requestedAgreements === '1' || requestedAgreements === 'true';
+  if (agreementsToggle instanceof HTMLInputElement) agreementsToggle.checked = realPreviewAgreementsEnabled;
+}
+
 function getRealPreviewSource(source) {
   const url = new URL(source, window.location.href);
   url.searchParams.set('profile', realPreviewProfile);
+  url.searchParams.set('agreements', realPreviewAgreementsEnabled ? '1' : '0');
   if (new URLSearchParams(window.location.search).get('route') === 'registration') {
     url.searchParams.set('preview', 'registration');
   }
@@ -4518,11 +4534,8 @@ async function navigateOptionalRealPreviewRoute() {
 
     if (frameDocument) {
       if (/\/real-client\/?$/.test(path)) {
-        const continueButton = Array.from(frameDocument.querySelectorAll('button')).find((button) => {
-          const text = button.textContent?.trim().toLowerCase() || '';
-          return text === 'continue' || text === 'продолжить';
-        });
-        continueButton?.click();
+        await new Promise((resolve) => window.setTimeout(resolve, 250));
+        continue;
       } else {
         frameDocument.querySelector(`a[href="${requestedRoute}"]`)?.click();
       }
@@ -4872,6 +4885,18 @@ profileSelect?.addEventListener('change', () => {
   void loadRealPreview();
 });
 
+agreementsToggle?.addEventListener('change', () => {
+  if (!(agreementsToggle instanceof HTMLInputElement)) return;
+  realPreviewAgreementsEnabled = agreementsToggle.checked;
+  try {
+    window.localStorage.setItem('gizmoConfiguratorAgreements', realPreviewAgreementsEnabled ? '1' : '0');
+  } catch {
+  }
+  realPreviewState = 'idle';
+  realPreviewFrame?.classList.remove('is-ready', 'is-error');
+  void loadRealPreview();
+});
+
 realPreviewFrame?.addEventListener('load', () => {
   if (!(realPreviewFrame instanceof HTMLIFrameElement) || !realPreviewFrame.getAttribute('src')) return;
   if (!applyCssToRealPreview()) {
@@ -5001,6 +5026,7 @@ cssDialog?.addEventListener('click', (event) => {
 createPresetOptions();
 initializeRealPreviewProfile();
 initializeRealPreviewViewport();
+initializeRealPreviewAgreements();
 createColorControls();
 createFontControls();
 createRangeControls();

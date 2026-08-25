@@ -545,10 +545,17 @@ namespace Gizmo.Client""",
     ),
     (
         Path("Submodules/Gizmo.Client.UI.Services/Gizmo.Client.UI.Services/Client/DemoClient.cs"),
+        """        private bool _assistanceRequest;""",
+        """        private bool _assistanceRequest;
+        private readonly bool _previewAgreementsEnabled;""",
+    ),
+    (
+        Path("Submodules/Gizmo.Client.UI.Services/Gizmo.Client.UI.Services/Client/DemoClient.cs"),
         """            _iUserProfile = new DemoUserProfile()
             {
                 UserName = _userProfile.Username,""",
         """            var previewUserMode = GetPreviewUserMode(navigationManager.Uri);
+            _previewAgreementsEnabled = GetPreviewAgreementsEnabled(navigationManager.Uri);
 
             _iUserProfile = new DemoUserProfile()
             {
@@ -581,6 +588,21 @@ namespace Gizmo.Client""",
             }
 
             return "registered";
+        }
+
+        private static bool GetPreviewAgreementsEnabled(string uri)
+        {
+            foreach (var queryPart in new Uri(uri).Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
+            {
+                var pair = queryPart.Split('=', 2);
+                if (pair.Length == 2 && string.Equals(pair[0], "agreements", StringComparison.OrdinalIgnoreCase))
+                {
+                    var value = Uri.UnescapeDataString(pair[1]);
+                    return value == "1" || string.Equals(value, "true", StringComparison.OrdinalIgnoreCase);
+                }
+            }
+
+            return false;
         }
 
         public async Task<LoginResult> UserLoginAsync(string loginName, string? password, CancellationToken cancellationToken)
@@ -706,11 +728,44 @@ namespace Gizmo.Client""",
 DEMO_CLIENT_RANGE_PATCHES = (
     (
         Path("Submodules/Gizmo.Client.UI.Services/Gizmo.Client.UI.Services/Client/DemoClient.cs"),
+        "        public Task<PagedList<UserAgreementModel>> UserAgreementsGetAsync(UserAgreementsFilter filter, CancellationToken cancellationToken = default)",
+        "        public Task<PagedList<UserAgreementModel>> UserAgreementsPendingGetAsync(UserAgreementsFilter filter, CancellationToken cancellationToken = default)",
+        """        public Task<PagedList<UserAgreementModel>> UserAgreementsGetAsync(UserAgreementsFilter filter, CancellationToken cancellationToken = default)
+        {
+            if (!_previewAgreementsEnabled)
+                return Task.FromResult(new PagedList<UserAgreementModel>(Array.Empty<UserAgreementModel>()));
+
+            var userAgreements = Enumerable.Range(1, 3).Select(i => new UserAgreementModel()
+            {
+                Id = i,
+                Name = $"User agreement {i}",
+                Agreement = $"#{i} Demo agreement for checking the standard Gizmo dialog and its timer.",
+                IsRejectable = i > 1
+            }).ToList();
+
+            return Task.FromResult(new PagedList<UserAgreementModel>(userAgreements));
+        }
+
+""",
+    ),
+    (
+        Path("Submodules/Gizmo.Client.UI.Services/Gizmo.Client.UI.Services/Client/DemoClient.cs"),
         "        public Task<PagedList<UserAgreementModel>> UserAgreementsPendingGetAsync(UserAgreementsFilter filter, CancellationToken cancellationToken = default)",
         "        public Task<UpdateResult> UserAgreementAcceptAsync(int userAgreementId, CancellationToken cancellationToken = default)",
         """        public Task<PagedList<UserAgreementModel>> UserAgreementsPendingGetAsync(UserAgreementsFilter filter, CancellationToken cancellationToken = default)
         {
-            return Task.FromResult(new PagedList<UserAgreementModel>(Array.Empty<UserAgreementModel>()));
+            if (!_previewAgreementsEnabled)
+                return Task.FromResult(new PagedList<UserAgreementModel>(Array.Empty<UserAgreementModel>()));
+
+            var userAgreements = Enumerable.Range(1, 3).Select(i => new UserAgreementModel()
+            {
+                Id = i,
+                Name = $"User agreement {i}",
+                Agreement = $"#{i} Demo agreement for checking the standard Gizmo dialog and its timer.",
+                IsRejectable = i > 1
+            }).ToList();
+
+            return Task.FromResult(new PagedList<UserAgreementModel>(userAgreements));
         }
 
 """,

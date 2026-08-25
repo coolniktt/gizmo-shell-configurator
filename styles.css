@@ -4712,9 +4712,39 @@ body {
   width: 176px;
 }
 
+.agreements-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 11px;
+  color: #b8c1d1;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: #14181e;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.agreements-toggle:hover {
+  color: #f4f7fc;
+  border-color: rgba(67, 143, 255, 0.55);
+}
+
+.agreements-toggle input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #438fff;
+  cursor: pointer;
+}
+
 .preset-picker select:focus-visible,
 .profile-picker select:focus-visible,
 .viewport-picker select:focus-visible,
+.agreements-toggle input:focus-visible,
 .toolbar-button:focus-visible,
 .dialog-close-button:focus-visible {
   outline: 2px solid #79adff;
@@ -5266,6 +5296,23 @@ body {
   min-height: 0;
   resize: none;
   border-radius: 9px;
+}
+
+@media (max-width: 1500px) {
+  .editor-topbar {
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    min-height: 68px;
+    height: auto;
+    padding-block: 10px;
+  }
+
+  .editor-toolbar {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
 }
 
 @media (max-width: 1340px) {
