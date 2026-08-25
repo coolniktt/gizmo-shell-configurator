@@ -1822,6 +1822,9 @@ function initializeRealPreviewProfile() {
 function getRealPreviewSource(source) {
   const url = new URL(source, window.location.href);
   url.searchParams.set('profile', realPreviewProfile);
+  if (new URLSearchParams(window.location.search).get('route') === 'registration') {
+    url.searchParams.set('preview', 'registration');
+  }
   return url.href;
 }
 
@@ -4488,20 +4491,29 @@ async function loadOptionalUltaPreviewCss() {
 
 async function navigateOptionalRealPreviewRoute() {
   const requestedRoute = new URLSearchParams(window.location.search).get('route');
-  const allowedRoutes = new Set(['home', 'apps', 'shop', 'profile']);
+  const allowedRoutes = new Set(['home', 'apps', 'shop', 'profile', 'registration']);
   if (!allowedRoutes.has(requestedRoute) || !(realPreviewFrame instanceof HTMLIFrameElement)) return;
+
+  const expectedPath = requestedRoute === 'registration'
+    ? 'registrationconfirmationmethod'
+    : requestedRoute;
 
   for (let attempt = 0; attempt < 160; attempt += 1) {
     const frameDocument = realPreviewFrame.contentDocument;
     const frameWindow = realPreviewFrame.contentWindow;
     const path = frameWindow?.location.pathname || '';
 
-    if (path.endsWith(`/${requestedRoute}`)) {
+    if (path.endsWith(`/${expectedPath}`)) {
       if (ultaModeBadge instanceof HTMLElement) {
         const runtimeLabel = realPreviewFrame.dataset.client === 'DemoClient' ? 'ULTA DLL' : 'ULTA CSS активен';
         ultaModeBadge.textContent = `${runtimeLabel} · ${requestedRoute.toUpperCase()}`;
       }
       return;
+    }
+
+    if (requestedRoute === 'registration') {
+      await new Promise((resolve) => window.setTimeout(resolve, 250));
+      continue;
     }
 
     if (frameDocument) {

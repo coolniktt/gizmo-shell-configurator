@@ -466,6 +466,17 @@ using System.Threading.Tasks;""",
     ),
     (
         Path("Gizmo.Client.UI.Host.Web/Program.cs"),
+        """using Gizmo.Client.UI.Services;
+using Gizmo.UI;""",
+        """using Gizmo;
+using Gizmo.Client.UI.Services;
+using Gizmo.Client.UI.View.Services;
+using Gizmo.UI;
+
+using Microsoft.AspNetCore.Components;""",
+    ),
+    (
+        Path("Gizmo.Client.UI.Host.Web/Program.cs"),
         """        public static async Task Main(string[] args)
         {
             var hostBuilder = WebAssemblyHostBuilder.CreateDefault(args);""",
@@ -478,6 +489,23 @@ using System.Threading.Tasks;""",
             CultureInfo.DefaultThreadCurrentUICulture = culture;
 
             var hostBuilder = WebAssemblyHostBuilder.CreateDefault(args);""",
+    ),
+    (
+        Path("Gizmo.Client.UI.Host.Web/Program.cs"),
+        """            await host.Services.InitializeClientServices();
+
+            await host.RunAsync();""",
+        """            await host.Services.InitializeClientServices();
+
+            var navigationManager = host.Services.GetRequiredService<NavigationManager>();
+            if (new Uri(navigationManager.Uri).Query.Contains("preview=registration", StringComparison.OrdinalIgnoreCase))
+            {
+                host.Services.GetRequiredService<UserRegistrationViewService>()
+                    .SetConfirmationMethod(RegistrationVerificationMethod.MobilePhone);
+                navigationManager.NavigateTo("registrationconfirmationmethod");
+            }
+
+            await host.RunAsync();""",
     ),
     (
         Path("Submodules/Gizmo.Client.UI.Services/Gizmo.Client.UI.Services/Services/WebLocalizationService.cs"),
