@@ -182,6 +182,17 @@
       if (event.key === 'Enter' && event.target.id === 'utp-amount') host.querySelector('[data-action="next"]')?.click();
     });
     const syncTrigger = () => {
+      const wifi = doc.querySelector('.ulta-wifi-button');
+      if (wifi && !wifi.querySelector('.ulta-wifi-preview-label')) {
+        wifi.classList.add('ulta-wifi-preview');
+        wifi.setAttribute('aria-label', 'Открыть Wi-Fi');
+        wifi.setAttribute('title', 'Открыть Wi-Fi');
+        const label = doc.createElement('span');
+        label.className = 'ulta-wifi-preview-label';
+        label.setAttribute('aria-hidden', 'true');
+        label.innerHTML = '<span>W</span><span>I</span><span>F</span><span>I</span>';
+        wifi.prepend(label);
+      }
       const original = doc.querySelector('.ulta-mir-button');
       if (!original) { if (opened) close(); return; }
       if (original.parentElement.querySelector('.ulta-topup-trigger')) return;
