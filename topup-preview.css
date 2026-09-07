@@ -20,29 +20,34 @@
 @keyframes utp-dollar { 0%,65%,100% { transform: perspective(100px) rotateY(0) translateY(0); } 20% { transform: perspective(100px) rotateY(28deg) translateY(-2px); } 40% { transform: perspective(100px) rotateY(-25deg) translateY(0); } }
 .gg-perf-mode .ulta-topup-trigger, .gg-perf-mode .ulta-topup-dollar { animation-play-state: paused; }
 .giz-actions-bar .ulta-wifi-button.ulta-wifi-preview {
-  display:inline-flex !important; align-items:center; justify-content:center; gap:10px;
-  width:112px !important; min-width:112px; height:42px !important; padding:0 12px !important; flex:0 0 auto;
-  border:1px solid #369589 !important; border-radius:7px !important; background:#103c3b !important;
-  color:#c9fff5 !important; box-shadow:inset 0 1px 0 #b1ffeb22,0 0 12px #32d9ba18;
-  animation:utp-wifi-connect 4.8s ease-in-out infinite; transform:none;
+  position:relative; isolation:isolate; overflow:hidden;
+  display:inline-flex !important; align-items:center; justify-content:center; gap:7px;
+  width:98px !important; min-width:98px; height:42px !important; padding:0 9px !important; flex:0 0 auto;
+  border:1px solid #40bfd0 !important; border-radius:7px !important;
+  background:linear-gradient(115deg,#144b70,#13736b,#165b86,#144b70) !important; background-size:280% 100% !important;
+  color:#d9fff7 !important; box-shadow:inset 0 1px 0 #b1ffeb33,0 0 12px #32cedc28;
+  animation:utp-wifi-connect 4.8s ease-in-out infinite,utp-wifi-colors 7s ease-in-out infinite; transform:none;
 }
-.giz-actions-bar .ulta-wifi-button.ulta-wifi-preview:hover { background:#15524b !important; border-color:#7cf3d6 !important; }
+.giz-actions-bar .ulta-wifi-button.ulta-wifi-preview:hover { filter:brightness(1.15); border-color:#96f3ff !important; }
+.ulta-wifi-button.ulta-wifi-preview::before { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(110deg,transparent 25%,#a1ffff40 50%,transparent 75%); transform:translateX(-140%); animation:utp-wifi-sweep 4.8s ease-in-out infinite; }
 .ulta-wifi-button.ulta-wifi-preview::after { display:none; }
 .ulta-wifi-preview:focus-visible { outline:2px solid #a9ffee; outline-offset:3px; }
-.ulta-wifi-preview-label { display:inline-flex; align-items:center; height:28px; color:#c9fff5; font:800 14px/1 'Segoe UI',sans-serif !important; letter-spacing:0; }
+.ulta-wifi-preview-label { position:relative; z-index:1; display:inline-flex; align-items:center; height:28px; color:#d9fff7; font:800 14px/1 'Segoe UI',sans-serif !important; letter-spacing:0; }
 .ulta-wifi-preview-label > span { display:inline-block; animation:utp-wifi-letter 4.8s ease-in-out infinite; }
 .ulta-wifi-preview-label > span:nth-child(2) { animation-delay:.12s; }
 .ulta-wifi-preview-label > span:nth-child(3) { animation-delay:.24s; }
 .ulta-wifi-preview-label > span:nth-child(4) { animation-delay:.36s; }
-.ulta-wifi-preview .ulta-wifi-button__icon { width:28px !important; height:28px !important; flex:0 0 28px; color:#7bf3d6; animation:none; }
+.ulta-wifi-preview .ulta-wifi-button__icon { position:relative; z-index:1; width:26px !important; height:26px !important; flex:0 0 26px; color:#90f6e8; animation:none; }
 .ulta-wifi-preview .ulta-wifi-button__dot { animation:utp-wifi-signal 4.8s ease-in-out infinite; animation-delay:.3s; }
 .ulta-wifi-preview .ulta-wifi-button__arc--middle { animation:utp-wifi-signal 4.8s ease-in-out infinite; animation-delay:.6s; }
 .ulta-wifi-preview .ulta-wifi-button__arc--outer { animation:utp-wifi-signal 4.8s ease-in-out infinite; animation-delay:.9s; }
-@keyframes utp-wifi-letter { 0%,12%,100% { color:#abcfc8; text-shadow:none; } 25%,70% { color:#effffb; text-shadow:0 0 8px #72ffe4aa; } 85% { color:#c9eee6; text-shadow:none; } }
-@keyframes utp-wifi-signal { 0%,10%,100% { opacity:.3; } 25%,72% { opacity:1; } 88% { opacity:.55; } }
-@keyframes utp-wifi-connect { 0%,15%,100% { box-shadow:inset 0 1px 0 #b1ffeb22,0 0 6px #32d9ba10; } 38%,72% { box-shadow:inset 0 1px 0 #b1ffeb44,0 0 16px #32d9ba40; } }
-.gg-perf-mode .ulta-wifi-preview,.gg-perf-mode .ulta-wifi-preview * { animation-play-state:paused !important; }
-@media(prefers-reduced-motion:reduce) { .giz-actions-bar .ulta-wifi-button.ulta-wifi-preview,.ulta-wifi-preview * { animation:none !important; } }
+@keyframes utp-wifi-letter { 0%,10%,100% { color:#badde4; text-shadow:none; transform:translateY(0); } 22%,36% { color:#fff; text-shadow:0 0 9px #89fff0; transform:translateY(-1px); } 52%,72% { color:#d1fff7; text-shadow:0 0 5px #6ccdf180; transform:translateY(0); } }
+@keyframes utp-wifi-signal { 0%,10%,100% { opacity:.35; filter:none; } 25%,40% { opacity:1; filter:drop-shadow(0 0 2px #94fff1); } 52% { opacity:.6; filter:none; } 64%,76% { opacity:1; filter:drop-shadow(0 0 2px #80dcff); } 90% { opacity:.55; filter:none; } }
+@keyframes utp-wifi-connect { 0%,15%,100% { box-shadow:inset 0 1px 0 #b1ffeb33,0 0 7px #32cedc18; } 38%,72% { box-shadow:inset 0 1px 0 #b1ffeb66,0 0 16px #40bde94d; } }
+@keyframes utp-wifi-colors { 0%,100% { background-position:0% 50%; } 50% { background-position:100% 50%; } }
+@keyframes utp-wifi-sweep { 0%,8% { transform:translateX(-140%); } 38%,100% { transform:translateX(140%); } }
+.gg-perf-mode .ulta-wifi-preview,.gg-perf-mode .ulta-wifi-preview *,.gg-perf-mode .ulta-wifi-preview::before { animation-play-state:paused !important; }
+@media(prefers-reduced-motion:reduce) { .giz-actions-bar .ulta-wifi-button.ulta-wifi-preview,.ulta-wifi-preview *,.ulta-wifi-preview::before { animation:none !important; } }
 .utp { --utp-text:#f3f7fa; --utp-muted:#a8b9c2; --utp-border:#ffffff1c; color:var(--utp-text); font:400 16px/1.45 'Segoe UI',sans-serif; letter-spacing:0; }
 .utp *, .utp *::before, .utp *::after { box-sizing:border-box; letter-spacing:0; }
 .utp button,.utp input { font:inherit; }
