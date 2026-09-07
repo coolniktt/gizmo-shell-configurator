@@ -1857,6 +1857,10 @@ function applyCssToRealPreview() {
   }
   if (!frameDocument?.head) return false;
 
+  if (new URLSearchParams(location.search).get('topupPreview') === '1') {
+    window.installUltaTopupPreview?.(realPreviewFrame);
+  }
+
   const themeStyles = Array.from(frameDocument.querySelectorAll('style#gizmoConfiguratorTheme'));
   let themeStyle = themeStyles.shift();
   themeStyles.forEach((style) => style.remove());
