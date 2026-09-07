@@ -7,10 +7,10 @@
 #ultaTopupPreviewControls button { cursor:pointer; }
 #ultaTopupPreviewControls button:hover { border-color:#3dd4e8; }
 .ulta-topup-trigger {
-  position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  flex: 0 0 auto; min-width: 162px; height: 42px; padding: 0 13px; border: 1px solid #63e2ec; border-radius: 7px;
+  position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  flex: 0 0 162px; width: 162px; min-width: 162px; height: 42px; padding: 0 8px; box-sizing: border-box; border: 1px solid #63e2ec; border-radius: 7px;
   color: #06151f; background: linear-gradient(110deg, #35ddcf, #08c6ec, #5b9dff, #25d8c7, #08c6ec); background-size: 300% 100%;
-  font: 800 14px/1 'Segoe UI', sans-serif !important; letter-spacing: 0; cursor: pointer;
+  font: 800 16px/1 'Segoe UI', sans-serif !important; letter-spacing: 0; cursor: pointer;
   box-shadow: 0 0 18px #00c9ed38, inset 0 1px 0 #ffffff60; animation: utp-colors 7s ease-in-out infinite;
 }
 .ulta-topup-trigger:hover { filter: brightness(1.1); box-shadow: 0 0 22px #00c9ed60; }
@@ -32,7 +32,7 @@
 .ulta-wifi-button.ulta-wifi-preview::before { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(110deg,transparent 25%,#a1ffff40 50%,transparent 75%); transform:translateX(-140%); animation:utp-wifi-sweep 4.8s ease-in-out infinite; }
 .ulta-wifi-button.ulta-wifi-preview::after { display:none; }
 .ulta-wifi-preview:focus-visible { outline:2px solid #a9ffee; outline-offset:3px; }
-.ulta-wifi-preview-label { position:relative; z-index:1; display:inline-flex; align-items:center; height:28px; color:#d9fff7; font:800 14px/1 'Segoe UI',sans-serif !important; letter-spacing:0; }
+.ulta-wifi-preview-label { position:relative; z-index:1; display:inline-flex; align-items:center; height:28px; color:#d9fff7; font:800 16px/1 'Segoe UI',sans-serif !important; letter-spacing:0; }
 .ulta-wifi-preview-label > span { display:inline-block; animation:utp-wifi-letter 4.8s ease-in-out infinite; }
 .ulta-wifi-preview-label > span:nth-child(2) { animation-delay:.12s; }
 .ulta-wifi-preview-label > span:nth-child(3) { animation-delay:.24s; }
