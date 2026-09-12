@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тестовый счёт USDT</title>
+  <link rel="stylesheet" href="./topup-preview.css">
+</head>
+<body class="utp-checkout-page">
+  <main class="utp utp-checkout-standalone">
+    <div class="utp-checkout-brand"><img width="40" height="40" src="./preview-assets/usdt.png" alt="USDT"><span>Тестовый счёт USDT</span></div>
+    <p class="utp-sandbox-banner">ТЕСТОВЫЙ СТЕНД · НЕ ОТПРАВЛЯЙТЕ ДЕНЬГИ</p>
+    <section id="checkoutContent" aria-live="polite"></section>
+    <fieldset class="utp-scenario-panel">
+      <legend>Сценарий проверки</legend>
+      <label for="checkoutScenario">Результат магазина</label>
+      <select id="checkoutScenario">
+        <option value="pending">Ожидает оплаты</option>
+        <option value="checking">Перевод проверяется</option>
+        <option value="paid">USDT получены, зачисление ожидается</option>
+        <option value="credited">Депозит зачислен</option>
+        <option value="unknown">Результат зачисления неизвестен</option>
+        <option value="invalid">Метод test не настроен</option>
+        <option value="expired">Счёт истёк</option>
+      </select>
+      <button class="utp-secondary" id="applyScenario" type="button">Применить сценарий</button>
+    </fieldset>
+    <p class="utp-muted">Учебный курс: 100 ₽ за USDT. Адрес кошелька и платёжный QR не выдаются.</p>
+  </main>
+  <script src="./topup-preview-store.js"></script>
+  <script src="./topup-preview-checkout.js"></script>
+</body>
+</html>
