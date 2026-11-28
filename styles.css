@@ -5428,3 +5428,59 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 1050px) {
+  .editor-topbar {
+    position: relative;
+    gap: 10px;
+  }
+
+  .editor-brand {
+    min-width: 0;
+  }
+
+  .editor-toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    overflow: visible;
+    width: 100%;
+  }
+
+  .preset-picker,
+  .profile-picker,
+  .viewport-picker {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .preset-picker select,
+  .profile-picker select,
+  .viewport-picker select {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .agreements-toggle,
+  .toolbar-button {
+    min-width: 0;
+    justify-content: center;
+  }
+
+  .editor-workspace {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .preview-panel {
+    order: 0;
+    width: 100%;
+    padding: 12px;
+  }
+
+  .controls-panel {
+    order: 1;
+    max-height: none;
+    overflow: visible;
+  }
+}

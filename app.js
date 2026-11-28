@@ -743,6 +743,7 @@ const ALLOWED_PREVIEW_MODES = new Set([
   'home',
   'apps',
   'shop',
+  'tasks',
   'product',
   'profile',
   'profile-products',
@@ -763,6 +764,10 @@ const PREVIEW_MODE_META = {
   shop: {
     label: 'Shop',
     description: 'Витрина продуктов, tabs, sidebar заказа и плотность shop-layout.',
+  },
+  tasks: {
+    label: 'Tasks',
+    description: 'Экран заданий GGBook.',
   },
   product: {
     label: 'Product',
@@ -1944,7 +1949,11 @@ async function loadRealPreview() {
       throw new Error('Unexpected Host.Web runtime marker');
     }
     realPreviewFrame.dataset.client = marker.client;
-    if (ultaModeBadge instanceof HTMLElement && marker.client === 'DemoClient') {
+    realPreviewFrame.dataset.variant = marker.variant || '';
+    if (ultaModeBadge instanceof HTMLElement && marker.variant === 'ggbook-v2.0.904-plus-ulta-demo') {
+      ultaModeBadge.textContent = 'GGBook 2.0.904 + ULTA DemoClient';
+      ultaModeBadge.hidden = false;
+    } else if (ultaModeBadge instanceof HTMLElement && marker.client === 'DemoClient') {
       ultaModeBadge.textContent = 'ULTA DLL активна';
     }
     realPreviewFrame.src = getRealPreviewSource(source);
@@ -4511,7 +4520,7 @@ async function loadOptionalUltaPreviewCss() {
 
 async function navigateOptionalRealPreviewRoute() {
   const requestedRoute = new URLSearchParams(window.location.search).get('route');
-  const allowedRoutes = new Set(['home', 'apps', 'shop', 'profile', 'registration']);
+  const allowedRoutes = new Set(['home', 'apps', 'shop', 'profile', 'registration', 'tasks']);
   if (!allowedRoutes.has(requestedRoute) || !(realPreviewFrame instanceof HTMLIFrameElement)) return;
 
   const expectedPath = requestedRoute === 'registration'
@@ -4525,7 +4534,9 @@ async function navigateOptionalRealPreviewRoute() {
 
     if (path.endsWith(`/${expectedPath}`)) {
       if (ultaModeBadge instanceof HTMLElement) {
-        const runtimeLabel = realPreviewFrame.dataset.client === 'DemoClient' ? 'ULTA DLL' : 'ULTA CSS активен';
+        const runtimeLabel = realPreviewFrame.dataset.variant === 'ggbook-v2.0.904-plus-ulta-demo'
+          ? 'GGBook 2.0.904 + ULTA'
+          : realPreviewFrame.dataset.client === 'DemoClient' ? 'ULTA DLL' : 'ULTA CSS активен';
         ultaModeBadge.textContent = `${runtimeLabel} · ${requestedRoute.toUpperCase()}`;
       }
       return;
@@ -4541,7 +4552,16 @@ async function navigateOptionalRealPreviewRoute() {
         await new Promise((resolve) => window.setTimeout(resolve, 250));
         continue;
       } else {
-        frameDocument.querySelector(`a[href="${requestedRoute}"]`)?.click();
+        const routeLink = frameDocument.querySelector(`a[href="${requestedRoute}"]`);
+        if (routeLink) {
+          routeLink.click();
+        } else if (requestedRoute === 'tasks') {
+          const link = frameDocument.createElement('a');
+          link.href = 'tasks';
+          frameDocument.body.appendChild(link);
+          link.click();
+          link.remove();
+        }
       }
     }
 
